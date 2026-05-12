@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Simulateur ROI — Avis Vérifiés by Skeepers</title>
+<style>
+  :root{
+    --color-primary:#006FF5;
+    --color-primary-hover:#0058C4;
+    --color-primary-soft:#E6F0FE;
+    --color-primary-dark:#003A80;
+    --color-secondary:#0F1B2D;
+    --color-accent:#FFB400;
+    --color-bg:#FFFFFF;
+    --color-bg-soft:#F5F8FC;
+    --color-bg-dark:#0A1424;
+    --color-border:#E3E8EF;
+    --color-text:#0F1B2D;
+    --color-text-muted:#5B6B82;
+    --color-text-invert:#FFFFFF;
+    --color-success:#1FAD66;
+    --color-info:#006FF5;
+    --color-warning:#F59E0B;
+    --color-danger:#E5484D;
+    --radius:14px;
+    --shadow-sm:0 1px 2px rgba(15,27,45,.06), 0 1px 3px rgba(15,27,45,.08);
+    --shadow-md:0 4px 12px rgba(15,27,45,.08), 0 2px 4px rgba(15,27,45,.06);
+    --shadow-lg:0 12px 32px rgba(15,27,45,.10), 0 4px 8px rgba(15,27,45,.06);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:'Inter','Segoe UI',-apple-system,BlinkMacSystemFont,Roboto,sans-serif;
+    background:var(--color-bg-soft);
+    color:var(--color-text);
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  .container{max-width:1180px;margin:0 auto;padding:0 24px}
+
+  /* Header */
+  header.hero{
+    background:linear-gradient(135deg,var(--color-primary-dark) 0%, var(--color-primary) 100%);
+    color:var(--color-text-invert);
+    padding:48px 0 120px;
+    position:relative;
+    overflow:hidden;
+  }
+  header.hero::after{
+    content:"";position:absolute;right:-100px;top:-100px;width:400px;height:400px;
+    background:radial-gradient(circle,rgba(255,180,0,.15) 0%, transparent 70%);
+    border-radius:50%;
+  }
+  .brand{display:flex;align-items:center;gap:12px;margin-bottom:32px;position:relative;z-index:2}
+  .brand-logo{
+    width:42px;height:42px;border-radius:10px;
+    background:var(--color-text-invert);
+    display:flex;align-items:center;justify-content:center;
+    color:var(--color-primary);font-weight:800;font-size:20px;
+  }
+  .brand-name{font-weight:700;font-size:18px;letter-spacing:.3px}
+  .brand-tag{font-size:13px;opacity:.85;margin-top:2px}
+  h1{font-size:38px;font-weight:800;margin:0 0 12px;line-height:1.15;position:relative;z-index:2}
+  .hero-sub{font-size:17px;opacity:.92;max-width:720px;position:relative;z-index:2}
+  .prospect-input-wrap{
+    margin-top:32px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+    position:relative;z-index:2;
+  }
+  .prospect-input-wrap label{font-size:14px;opacity:.9;font-weight:500}
+  .prospect-input{
+    background:rgba(255,255,255,.15);
+    border:1px solid rgba(255,255,255,.3);
+    color:var(--color-text-invert);
+    padding:10px 16px;border-radius:10px;font-size:15px;font-weight:500;
+    min-width:280px;outline:none;backdrop-filter:blur(4px);
+  }
+  .prospect-input::placeholder{color:rgba(255,255,255,.65)}
+  .prospect-input:focus{border-color:var(--color-text-invert);background:rgba(255,255,255,.22)}
+
+  /* Toggle */
+  .toggle-wrap{
+    margin-top:-80px;position:relative;z-index:3;
+  }
+  .toggle-card{
+    background:var(--color-bg);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow-lg);
+    padding:28px 32px;
+  }
+  .toggle-title{font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:var(--color-text-muted);margin-bottom:14px}
+  .toggle-group{
+    display:flex;background:var(--color-bg-soft);border-radius:12px;padding:6px;gap:6px;
+  }
+  .toggle-btn{
+    flex:1;padding:14px 18px;border:none;background:transparent;cursor:pointer;
+    border-radius:8px;font-weight:600;font-size:14px;color:var(--color-text-muted);
+    transition:all .2s ease;display:flex;align-items:center;justify-content:center;gap:8px;
+    text-align:center;
+  }
+  .toggle-btn.active{
+    background:var(--color-primary);color:var(--color-text-invert);
+    box-shadow:0 2px 8px rgba(0,111,245,.3);
+  }
+  .toggle-btn:hover:not(.active){background:rgba(0,111,245,.06);color:var(--color-text)}
+  .toggle-btn .ico{width:18px;height:18px;display:inline-flex;align-items:center;justify-content:center}
+
+  /* Main content */
+  main{padding:48px 0 64px}
+
+  /* Section */
+  .sim-section{
+    background:var(--color-bg);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow-md);
+    margin-bottom:32px;overflow:hidden;
+  }
+  .sim-header{
+    padding:24px 32px;border-bottom:1px solid var(--color-border);
+    display:flex;align-items:center;gap:16px;
+    background:linear-gradient(to right, var(--color-primary-soft) 0%, transparent 100%);
+  }
+  .sim-icon{
+    width:48px;height:48px;border-radius:12px;
+    background:var(--color-primary);color:var(--color-text-invert);
+    display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  }
+  .sim-title{font-size:20px;font-weight:700;margin:0;color:var(--color-secondary)}
+  .sim-desc{font-size:14px;color:var(--color-text-muted);margin:4px 0 0}
+
+  .sim-body{padding:28px 32px}
+  .sim-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:32px;
+  }
+  @media(max-width:880px){.sim-grid{grid-template-columns:1fr}}
+
+  .sim-block-title{
+    font-size:12px;text-transform:uppercase;font-weight:700;letter-spacing:.8px;
+    color:var(--color-primary);margin:0 0 16px;
+  }
+
+  .field{margin-bottom:14px}
+  .field-label{font-size:13px;font-weight:500;color:var(--color-text);margin-bottom:6px;display:block}
+  .field-hint{font-size:11.5px;color:var(--color-text-muted);margin-top:4px}
+  .input-wrap{
+    display:flex;align-items:center;background:var(--color-bg-soft);
+    border:1.5px solid var(--color-border);border-radius:10px;overflow:hidden;
+    transition:all .15s ease;
+  }
+  .input-wrap:focus-within{border-color:var(--color-primary);background:var(--color-primary-soft)}
+  .input-wrap input{
+    flex:1;border:none;background:transparent;padding:11px 14px;font-size:15px;
+    font-weight:500;color:var(--color-text);outline:none;width:100%;font-family:inherit;
+  }
+  .input-suffix{
+    padding:0 14px;font-size:13px;font-weight:600;color:var(--color-text-muted);
+    border-left:1px solid var(--color-border);
+  }
+  .or-divider{
+    display:flex;align-items:center;gap:10px;margin:14px 0;
+    font-size:11px;font-weight:700;letter-spacing:1.5px;color:var(--color-text-muted);
+  }
+  .or-divider::before,.or-divider::after{
+    content:"";flex:1;height:1px;background:var(--color-border);
+  }
+
+  /* Results */
+  .results{
+    background:linear-gradient(135deg, var(--color-primary-soft) 0%, #F0F7FF 100%);
+    border-radius:12px;padding:24px;
+    border:1px solid rgba(0,111,245,.12);
+  }
+  .result-row{
+    display:flex;justify-content:space-between;align-items:baseline;
+    padding:14px 0;border-bottom:1px dashed rgba(0,111,245,.18);
+  }
+  .result-row:last-of-type{border-bottom:none}
+  .result-label{font-size:13px;color:var(--color-text-muted);font-weight:500}
+  .result-val{font-size:22px;font-weight:700;color:var(--color-primary-dark);font-variant-numeric:tabular-nums}
+  .result-val.big{font-size:26px}
+  .result-val.success{color:var(--color-success)}
+
+  .insight-box{
+    margin-top:18px;padding:14px 16px;background:var(--color-bg);border-radius:10px;
+    border-left:3px solid var(--color-accent);font-size:13.5px;color:var(--color-text);line-height:1.55;
+  }
+  .insight-box strong{color:var(--color-primary-dark);font-weight:700}
+
+  /* Recap global */
+  .recap-section{
+    background:linear-gradient(135deg, var(--color-secondary) 0%, var(--color-primary-dark) 100%);
+    color:var(--color-text-invert);
+    border-radius:var(--radius);
+    padding:40px 32px;margin-bottom:32px;
+    position:relative;overflow:hidden;
+  }
+  .recap-section::before{
+    content:"";position:absolute;top:0;right:0;width:300px;height:300px;
+    background:radial-gradient(circle, rgba(255,180,0,.12) 0%, transparent 70%);
+  }
+  .recap-eyebrow{
+    font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;
+    color:var(--color-accent);margin-bottom:12px;position:relative;
+  }
+  .recap-title{font-size:26px;font-weight:800;margin:0 0 24px;position:relative}
+  .recap-grid{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:20px;position:relative;
+    margin-bottom:24px;
+  }
+  @media(max-width:760px){.recap-grid{grid-template-columns:1fr}}
+  .recap-card{
+    background:rgba(255,255,255,.08);
+    border:1px solid rgba(255,255,255,.14);
+    border-radius:12px;padding:20px;
+    backdrop-filter:blur(6px);
+  }
+  .recap-card-label{font-size:12px;opacity:.8;font-weight:500;margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px}
+  .recap-card-val{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}
+  .recap-card-range{font-size:12px;opacity:.7;margin-top:4px}
+  .recap-total{
+    background:rgba(255,180,0,.12);border:1px solid rgba(255,180,0,.35);
+    padding:20px 24px;border-radius:12px;position:relative;
+    display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;
+  }
+  .recap-total-label{font-size:14px;font-weight:600;opacity:.95}
+  .recap-total-val{font-size:30px;font-weight:800;color:var(--color-accent);font-variant-numeric:tabular-nums}
+
+  /* Actions */
+  .actions{display:flex;gap:12px;justify-content:flex-end;flex-wrap:wrap;margin-top:16px}
+  .btn{
+    padding:12px 20px;border-radius:10px;font-weight:600;font-size:14px;
+    cursor:pointer;border:none;display:inline-flex;align-items:center;gap:8px;
+    transition:all .15s ease;font-family:inherit;
+  }
+  .btn-primary{background:var(--color-primary);color:#fff}
+  .btn-primary:hover{background:var(--color-primary-hover);transform:translateY(-1px);box-shadow:0 4px 12px rgba(0,111,245,.3)}
+  .btn-ghost{background:transparent;color:var(--color-text);border:1.5px solid var(--color-border)}
+  .btn-ghost:hover{border-color:var(--color-primary);color:var(--color-primary)}
+
+  /* Disclaimer */
+  .disclaimer{
+    font-size:12px;color:var(--color-text-muted);
+    background:var(--color-bg);border:1px solid var(--color-border);
+    border-radius:10px;padding:14px 18px;margin-top:24px;line-height:1.55;
+  }
+  .disclaimer strong{color:var(--color-secondary)}
+
+  footer{
+    background:var(--color-bg-dark);color:var(--color-text-invert);
+    padding:24px 0;text-align:center;font-size:13px;opacity:.85;
+  }
+  footer a{color:var(--color-accent);text-decoration:none;font-weight:600}
+
+  /* Scenario visibility */
+  .scenario{display:none}
+  .scenario.active{display:block}
+
+  /* Print */
+  @media print{
+    body{background:#fff}
+    header.hero{padding:24px 0;background:var(--color-primary)!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .toggle-wrap,.actions,footer{display:none}
+    .sim-section,.recap-section{box-shadow:none;border:1px solid var(--color-border);page-break-inside:avoid}
+    .recap-section{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    main{padding:24px 0}
+    .results{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="container">
+    <div class="brand">
+      <div class="brand-logo">S</div>
+      <div>
+        <div class="brand-name">Skeepers</div>
+        <div class="brand-tag">Avis Vérifiés</div>
+      </div>
+    </div>
+    <h1>Simulateur d'impact <span style="color:var(--color-accent)">Avis Vérifiés</span></h1>
+    <p class="hero-sub">Mesurez l'impact business de la collecte et de la diffusion d'avis clients sur la conversion, le SEO et les retours produits.</p>
+    <div class="prospect-input-wrap">
+      <label for="prospect-name">Estimation pour :</label>
+      <input id="prospect-name" class="prospect-input" placeholder="Nom du prospect (ex. Maison Dupont)" />
+    </div>
+  </div>
+</header>
+
+<div class="container toggle-wrap">
+  <div class="toggle-card">
+    <div class="toggle-title">Cas client</div>
+    <div class="toggle-group" role="tablist">
+      <button class="toggle-btn active" data-scenario="publish" role="tab">
+        <span class="ico">✓</span> Le client publie déjà les avis sur ses fiches produit
+      </button>
+      <button class="toggle-btn" data-scenario="nopublish" role="tab">
+        <span class="ico">✕</span> Le client ne publie pas (encore) les avis
+      </button>
+    </div>
+  </div>
+</div>
+
+<main>
+  <div class="container">
+
+    <!-- ========== CONVERSION ========== -->
+    <section class="sim-section">
+      <div class="sim-header">
+        <div class="sim-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 17 13.5 8.5 8.5 13.5 2 7"/><polyline points="16 17 22 17 22 11"/></svg>
+        </div>
+        <div>
+          <h2 class="sim-title">1. Impact sur le taux de conversion</h2>
+          <p class="sim-desc">Ventes additionnelles & chiffre d'affaires généré grâce aux avis sur un produit (best-seller).</p>
+        </div>
+      </div>
+      <div class="sim-body">
+        <div class="sim-grid">
+          <div>
+            <div class="sim-block-title">Données du produit</div>
+            <div class="field">
+              <label class="field-label">Nombre de ventes (sur la période)</label>
+              <div class="input-wrap">
+                <input type="number" id="cv-sales" value="10000" min="0" />
+                <span class="input-suffix">#</span>
+              </div>
+            </div>
+            <div class="field">
+              <label class="field-label">Prix unitaire</label>
+              <div class="input-wrap">
+                <input type="number" id="cv-price" value="127" min="0" step="0.01" />
+                <span class="input-suffix">€</span>
+              </div>
+            </div>
+            <div class="or-divider">OU</div>
+            <div class="field">
+              <label class="field-label">Chiffre d'affaires produit (sur la période)</label>
+              <div class="input-wrap">
+                <input type="number" id="cv-turnover" placeholder="Laisser vide si prix renseigné" min="0" step="0.01" />
+                <span class="input-suffix">€</span>
+              </div>
+              <div class="field-hint">Si renseigné, prioritaire sur le prix unitaire.</div>
+            </div>
+            <div class="sim-block-title" style="margin-top:24px">Hypothèses d'amélioration</div>
+            <div class="field">
+              <label class="field-label">Hypothèse basse</label>
+              <div class="input-wrap">
+                <input type="number" id="cv-low" value="10" min="0" step="0.1" />
+                <span class="input-suffix">%</span>
+              </div>
+            </div>
+            <div class="field">
+              <label class="field-label">Hypothèse haute</label>
+              <div class="input-wrap">
+                <input type="number" id="cv-high" value="20" min="0" step="0.1" />
+                <span class="input-suffix">%</span>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="sim-block-title">Résultats estimés</div>
+            <div class="results">
+              <div class="result-row">
+                <span class="result-label">Ventes additionnelles — hyp. basse</span>
+                <span class="result-val" id="cv-out-sales-low">—</span>
+              </div>
+              <div class="result-row">
+                <span class="result-label">Ventes additionnelles — hyp. haute</span>
+                <span class="result-val" id="cv-out-sales-high">—</span>
+              </div>
+              <div class="result-row">
+                <span class="result-label">CA additionnel — hyp. basse</span>
+                <span class="result-val success" id="cv-out-rev-low">—</span>
+              </div>
+              <div class="result-row">
+                <span class="result-label">CA additionnel — hyp. haute</span>
+                <span class="result-val success big" id="cv-out-rev-high">—</span>
+              </div>
+            </div>
+            <div class="insight-box" id="cv-insight">
+              Estimation : entre <strong>—</strong> et <strong>—</strong> ventes additionnelles, soit un CA additionnel compris entre <strong>—</strong> et <strong>—</strong>.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== SEO ========== -->
+    <section class="sim-section">
+      <div class="sim-header">
+        <div class="sim-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </div>
+        <div>
+          <h2 class="sim-title">2. Impact SEO sur le trafic & le CA</h2>
+          <p class="sim-desc">Visites supplémentaires et CA générés grâce à la remontée naturelle des fiches produit.</p>
+        </div>
+      </div>
+      <div class="sim-body">
+        <div class="sim-grid">
+          <div>
+            <div class="sim-block-title">Trafic</div>
+            <div class="field">
+              <label class="field-label">Visites moyennes / mois</label>
+              <div class="input-wrap">
+                <input type="number" id="seo-visits" value="11000000" min="0" />
+                <span class="input-suffix">#</span>
+              </div>
+            </div>
+            <div class="field">
+              <label class="field-label">% de trafic organique</label>
+              <div class="input-wrap">
+                <input type="number" id="seo-organic-pct" value="34" min="0" max="100" step="0.1" />
+                <span class="input-suffix">%</span>
+              </div>
+            </div>
+            <div class="or-divider">OU</div>
+            <div class="field">
+              <label class="field-label">Visites organiques / mois (direct)</label>
+              <div class="input-wrap">
+                <input type="number" id="seo-organic-visits" placeholder="Laisser vide si calculé" min="0" />
+                <span class="input-suffix">#</span>
+              </div>
+            </div>
+
+            <div class="sim-block-title" style="margin-top:24px">Catalogue</div>
+            <div class="field">
+              <label class="field-label">Nombre total de produits</label>
+              <div class="input-wrap">
+                <input type="number" id="seo-total" value="300" min="0" />
+                <span class="input-suffix">#</span>
+              </div>
+            </div>
+            <div class="field">
+              <label class="field-label">Produits avec avis</label>
+              <div class="input-wrap">
+                <input type="number" id="seo-with-reviews" value="150" min="0" />
+                <span class="input-suffix">#</span>
+              </div>
+            </div>
+
+            <div class="sim-block-title" style="margin-top:24px">Performance e-commerce</div>
+            <div class="field">
+              <label class="field-label">Panier moyen</label>
+              <div class="input-wrap">
+                <input type="number" id="seo-basket" value="127" min="0" step="0.01" />
+                <span class="input-suffix">€</span>
+              </div>
+            </div>
+            <div class="field">
+              <label class="field-label">Taux de conversion</label>
+              <div class="input-wrap">
+                <input type="number" id="seo-cvr" value="1.95" min="0" step="0.01" />
+                <span class="input-suffix">%</span>
+              </div>
+            </div>
+
+            <div class="sim-block-title" style="margin-top:24px">Hypothèses d'amélioration</div>
+            <div class="field">
+              <label class="field-label">Hypothèse basse</label>
+              <div class="input-wrap">
+                <input type="number" id="seo-low" value="10" min="0" step="0.1" />
+                <span class="input-suffix">%</span>
+              </div>
+            </div>
+            <div class="field">
+              <label class="field-label">Hypothèse haute</label>
+              <div class="input-wrap">
+                <input type="number" id="seo-high" value="30" min="0" step="0.1" />
+                <span class="input-suffix">%</span>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="sim-block-title">Résultats estimés</div>
+            <div class="results">
+              <div class="result-row">
+                <span class="result-label">Taux de couverture catalogue</span>
+                <span class="result-val" id="seo-out-coverage">—</span>
+              </div>
+              <div class="result-row">
+                <span class="result-label">Visites additionnelles — hyp. basse</span>
+                <span class="result-val" id="seo-out-visits-low">—</span>
+              </div>
+              <div class="result-row">
+                <span class="result-label">Visites additionnelles — hyp. haute</span>
+                <span class="result-val" id="seo-out-visits-high">—</span>
+              </div>
+              <div class="result-row">
+                <span class="result-label">CA additionnel — hyp. basse</span>
+                <span class="result-val success" id="seo-out-rev-low">—</span>
+              </div>
+              <div class="result-row">
+                <span class="result-label">CA additionnel — hyp. haute</span>
+                <span class="result-val success big" id="seo-out-rev-high">—</span>
+              </div>
+            </div>
+            <div class="insight-box" id="seo-insight">
+              Estimation : entre <strong>—</strong> et <strong>—</strong> de CA additionnel lié à l'impact SEO. La remontée organique a en plus un effet positif probable sur les budgets SEA.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== RETOURS ========== -->
+    <section class="sim-section">
+      <div class="sim-header">
+        <div class="sim-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 7 3 13 9 13"/><path d="M3 13a9 9 0 1 0 3-6.7"/></svg>
+        </div>
+        <div>
+          <h2 class="sim-title">3. Impact sur les retours produits</h2>
+          <p class="sim-desc">Retours évités et CA préservé grâce à la consultation des avis avant achat.</p>
+        </div>
+      </div>
+      <div class="sim-body">
+        <div class="sim-grid">
+          <div>
+            <div class="sim-block-title">Données retours</div>
+            <div class="field">
+              <label class="field-label">Nombre de retours (sur la période)</label>
+              <div class="input-wrap">
+                <input type="number" id="ret-number" value="250" min="0" />
+                <span class="input-suffix">#</span>
+              </div>
+            </div>
+            <div class="field">
+              <label class="field-label">Prix unitaire / panier moyen</label>
+              <div class="input-wrap">
+                <input type="number" id="ret-price" value="30" min="0" step="0.01" />
+                <span class="input-suffix">€</span>
+              </div>
+            </div>
+            <div class="sim-block-title" style="margin-top:24px">Hypothèses d'amélioration</div>
+            <div class="field">
+              <label class="field-label">Hypothèse basse</label>
+              <div class="input-wrap">
+                <input type="number" id="ret-low" value="5" min="0" step="0.1" />
+                <span class="input-suffix">%</span>
+              </div>
+            </div>
+            <div class="field">
+              <label class="field-label">Hypothèse haute</label>
+              <div class="input-wrap">
+                <input type="number" id="ret-high" value="30" min="0" step="0.1" />
+                <span class="input-suffix">%</span>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="sim-block-title">Résultats estimés</div>
+            <div class="results">
+              <div class="result-row">
+                <span class="result-label">Retours évités — hyp. basse</span>
+                <span class="result-val" id="ret-out-num-low">—</span>
+              </div>
+              <div class="result-row">
+                <span class="result-label">Retours évités — hyp. haute</span>
+                <span class="result-val" id="ret-out-num-high">—</span>
+              </div>
+              <div class="result-row">
+                <span class="result-label">CA préservé — hyp. basse</span>
+                <span class="result-val success" id="ret-out-rev-low">—</span>
+              </div>
+              <div class="result-row">
+                <span class="result-label">CA préservé — hyp. haute</span>
+                <span class="result-val success big" id="ret-out-rev-high">—</span>
+              </div>
+            </div>
+            <div class="insight-box" id="ret-insight">
+              Estimation : entre <strong>—</strong> et <strong>—</strong> retours évités, soit un CA préservé compris entre <strong>—</strong> et <strong>—</strong>. À cela s'ajoutent les économies logistiques sur le traitement de ces retours.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== RECAP GLOBAL ========== -->
+    <section class="recap-section">
+      <div class="recap-eyebrow">Synthèse impact business</div>
+      <h2 class="recap-title" id="recap-title">Impact total estimé</h2>
+      <div class="recap-grid">
+        <div class="recap-card">
+          <div class="recap-card-label">Conversion</div>
+          <div class="recap-card-val" id="recap-cv">—</div>
+          <div class="recap-card-range" id="recap-cv-range">Hyp. basse → haute</div>
+        </div>
+        <div class="recap-card">
+          <div class="recap-card-label">SEO</div>
+          <div class="recap-card-val" id="recap-seo">—</div>
+          <div class="recap-card-range" id="recap-seo-range">Hyp. basse → haute</div>
+        </div>
+        <div class="recap-card">
+          <div class="recap-card-label">Retours évités</div>
+          <div class="recap-card-val" id="recap-ret">—</div>
+          <div class="recap-card-range" id="recap-ret-range">Hyp. basse → haute</div>
+        </div>
+      </div>
+      <div class="recap-total">
+        <div>
+          <div class="recap-total-label">Impact business total estimé</div>
+          <div style="font-size:12px;opacity:.75;margin-top:2px">CA additionnel + CA préservé, hypothèse basse à haute</div>
+        </div>
+        <div class="recap-total-val" id="recap-total">—</div>
+      </div>
+    </section>
+
+    <div class="actions">
+      <button class="btn btn-ghost" onclick="resetAll()">↻ Réinitialiser</button>
+      <button class="btn btn-primary" onclick="window.print()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          Exporter en PDF
+      </button>
+    </div>
+
+    <div class="disclaimer">
+      <strong>Note :</strong> Les estimations présentées sont basées sur des hypothèses indicatives. En aucun cas Skeepers ne s'engage sur l'atteinte de ces résultats, qui dépendent d'autres facteurs hors de notre contrôle (saisonnalité, qualité du catalogue, intégration technique, etc.).
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="container">
+    Simulateur ROI — Avis Vérifiés · <strong>Skeepers</strong> · Pour plus d'infos sur le SEA : <a href="https://fr.avis-verifies.com/sea-simulator/" target="_blank" rel="noopener">accéder au simulateur SEA</a>
+  </div>
+</footer>
+
+<script>
+  // === Helpers ===
+  const $ = (id) => document.getElementById(id);
+  const num = (id) => {
+    const v = parseFloat($(id).value);
+    return isNaN(v) ? 0 : v;
+  };
+  const numOrNull = (id) => {
+    const raw = $(id).value;
+    if (raw === '' || raw === null || raw === undefined) return null;
+    const v = parseFloat(raw);
+    return isNaN(v) ? null : v;
+  };
+  const fmtNum = (v) => {
+    if (!isFinite(v) || v === 0) return '0';
+    return Math.round(v).toLocaleString('fr-FR');
+  };
+  const fmtEur = (v) => {
+    if (!isFinite(v)) return '0 €';
+    return Math.round(v).toLocaleString('fr-FR') + ' €';
+  };
+
+  let scenario = 'publish'; // 'publish' | 'nopublish'
+
+  // === Scenario toggle ===
+  document.querySelectorAll('.toggle-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      scenario = btn.dataset.scenario;
+      compute();
+    });
+  });
+
+  // === Prospect name ===
+  $('prospect-name').addEventListener('input', updateRecapTitle);
+  function updateRecapTitle(){
+    const n = $('prospect-name').value.trim();
+    $('recap-title').textContent = n ? `Impact total estimé pour ${n}` : 'Impact total estimé';
+  }
+
+  // === Compute ===
+  function compute(){
+    // -------- CONVERSION --------
+    const cvSales = num('cv-sales');
+    const cvPrice = num('cv-price');
+    const cvTurn = numOrNull('cv-turnover');
+    const cvLowPct = num('cv-low') / 100;
+    const cvHighPct = num('cv-high') / 100;
+
+    let cvSalesLow, cvSalesHigh;
+    if (scenario === 'publish') {
+      // Excel: F18=D14/(1+D14) ; sales = F * D5
+      cvSalesLow  = (cvLowPct  / (1 + cvLowPct))  * cvSales;
+      cvSalesHigh = (cvHighPct / (1 + cvHighPct)) * cvSales;
+    } else {
+      // Excel: D42 = D30 * D39 (simple)
+      cvSalesLow  = cvSales * cvLowPct;
+      cvSalesHigh = cvSales * cvHighPct;
+    }
+    const unitPrice = (cvTurn && cvSales > 0) ? (cvTurn / cvSales) : cvPrice;
+    const cvRevLow  = unitPrice * cvSalesLow;
+    const cvRevHigh = unitPrice * cvSalesHigh;
+
+    $('cv-out-sales-low').textContent = fmtNum(cvSalesLow);
+    $('cv-out-sales-high').textContent = fmtNum(cvSalesHigh);
+    $('cv-out-rev-low').textContent  = fmtEur(cvRevLow);
+    $('cv-out-rev-high').textContent = fmtEur(cvRevHigh);
+    $('cv-insight').innerHTML = scenario === 'publish'
+      ? `Estimation : entre <strong>${fmtNum(cvSalesLow)}</strong> et <strong>${fmtNum(cvSalesHigh)}</strong> ventes additionnelles sur ce produit, soit un CA additionnel compris entre <strong>${fmtEur(cvRevLow)}</strong> et <strong>${fmtEur(cvRevHigh)}</strong>.`
+      : `L'affichage des avis sur les fiches produit générerait entre <strong>${fmtNum(cvSalesLow)}</strong> et <strong>${fmtNum(cvSalesHigh)}</strong> ventes additionnelles, soit un CA compris entre <strong>${fmtEur(cvRevLow)}</strong> et <strong>${fmtEur(cvRevHigh)}</strong>.`;
+
+    // -------- SEO --------
+    const seoVisits = num('seo-visits');
+    const seoOrganicPct = num('seo-organic-pct') / 100;
+    const seoOrganicDirect = numOrNull('seo-organic-visits');
+    const seoTotal = num('seo-total');
+    const seoWith = num('seo-with-reviews');
+    const seoBasket = num('seo-basket');
+    const seoCvr = num('seo-cvr') / 100;
+    const seoLowPct = num('seo-low') / 100;
+    const seoHighPct = num('seo-high') / 100;
+
+    const organicVisits = (seoOrganicDirect !== null && seoOrganicDirect > 0)
+      ? seoOrganicDirect
+      : (seoVisits * seoOrganicPct);
+    const coverage = seoTotal > 0 ? (seoWith / seoTotal) : 0;
+
+    let seoVisitsLow, seoVisitsHigh;
+    if (scenario === 'publish') {
+      // Excel: D26 = organic * coverage * (D23/(1+D23))
+      seoVisitsLow  = organicVisits * coverage * (seoLowPct  / (1 + seoLowPct));
+      seoVisitsHigh = organicVisits * coverage * (seoHighPct / (1 + seoHighPct));
+    } else {
+      // Harmonisé avec le cas "publie" : formule D/(1+D)
+      seoVisitsLow  = organicVisits * coverage * (seoLowPct  / (1 + seoLowPct));
+      seoVisitsHigh = organicVisits * coverage * (seoHighPct / (1 + seoHighPct));
+    }
+    const seoRevLow  = seoVisitsLow  * seoBasket * seoCvr;
+    const seoRevHigh = seoVisitsHigh * seoBasket * seoCvr;
+
+    $('seo-out-coverage').textContent = (coverage * 100).toLocaleString('fr-FR', {maximumFractionDigits:1}) + ' %';
+    $('seo-out-visits-low').textContent = fmtNum(seoVisitsLow);
+    $('seo-out-visits-high').textContent = fmtNum(seoVisitsHigh);
+    $('seo-out-rev-low').textContent  = fmtEur(seoRevLow);
+    $('seo-out-rev-high').textContent = fmtEur(seoRevHigh);
+    $('seo-insight').innerHTML = scenario === 'publish'
+      ? `La collecte d'avis génère un CA additionnel estimé entre <strong>${fmtEur(seoRevLow)}</strong> et <strong>${fmtEur(seoRevHigh)}</strong> via l'impact SEO. La remontée organique a aussi un effet positif probable sur les budgets SEA.`
+      : `Ajouter les avis sur les fiches produit générerait entre <strong>${fmtNum(seoVisitsLow)}</strong> et <strong>${fmtNum(seoVisitsHigh)}</strong> visites supplémentaires, soit un CA additionnel entre <strong>${fmtEur(seoRevLow)}</strong> et <strong>${fmtEur(seoRevHigh)}</strong>.`;
+
+    // -------- RETOURS --------
+    const retNum = num('ret-number');
+    const retPrice = num('ret-price');
+    const retLowPct = num('ret-low') / 100;
+    const retHighPct = num('ret-high') / 100;
+
+    let retLow, retHigh;
+    if (scenario === 'publish') {
+      retLow  = (retLowPct  / (1 + retLowPct))  * retNum;
+      retHigh = (retHighPct / (1 + retHighPct)) * retNum;
+    } else {
+      retLow  = retNum * retLowPct;
+      retHigh = retNum * retHighPct;
+    }
+    const retRevLow  = retLow  * retPrice;
+    const retRevHigh = retHigh * retPrice;
+
+    $('ret-out-num-low').textContent = fmtNum(retLow);
+    $('ret-out-num-high').textContent = fmtNum(retHigh);
+    $('ret-out-rev-low').textContent  = fmtEur(retRevLow);
+    $('ret-out-rev-high').textContent = fmtEur(retRevHigh);
+    $('ret-insight').innerHTML = scenario === 'publish'
+      ? `Entre <strong>${fmtNum(retLow)}</strong> et <strong>${fmtNum(retHigh)}</strong> retours évités grâce à la consultation des avis, soit un CA préservé compris entre <strong>${fmtEur(retRevLow)}</strong> et <strong>${fmtEur(retRevHigh)}</strong>. À cela s'ajoutent les économies logistiques.`
+      : `Afficher les avis pourrait éviter entre <strong>${fmtNum(retLow)}</strong> et <strong>${fmtNum(retHigh)}</strong> retours, préservant entre <strong>${fmtEur(retRevLow)}</strong> et <strong>${fmtEur(retRevHigh)}</strong> de CA. À cela s'ajoutent les économies logistiques.`;
+
+    // -------- RECAP --------
+    $('recap-cv').textContent  = fmtEur(cvRevHigh);
+    $('recap-cv-range').textContent = `${fmtEur(cvRevLow)} → ${fmtEur(cvRevHigh)}`;
+    $('recap-seo').textContent = fmtEur(seoRevHigh);
+    $('recap-seo-range').textContent = `${fmtEur(seoRevLow)} → ${fmtEur(seoRevHigh)}`;
+    $('recap-ret').textContent = fmtEur(retRevHigh);
+    $('recap-ret-range').textContent = `${fmtEur(retRevLow)} → ${fmtEur(retRevHigh)}`;
+
+    const totalLow  = cvRevLow  + seoRevLow  + retRevLow;
+    const totalHigh = cvRevHigh + seoRevHigh + retRevHigh;
+    $('recap-total').textContent = `${fmtEur(totalLow)} → ${fmtEur(totalHigh)}`;
+  }
+
+  // === Reset ===
+  function resetAll(){
+    const defaults = {
+      'cv-sales':10000,'cv-price':127,'cv-turnover':'','cv-low':10,'cv-high':20,
+      'seo-visits':11000000,'seo-organic-pct':34,'seo-organic-visits':'',
+      'seo-total':300,'seo-with-reviews':150,'seo-basket':127,'seo-cvr':1.95,
+      'seo-low':10,'seo-high':30,
+      'ret-number':250,'ret-price':30,'ret-low':5,'ret-high':30,
+      'prospect-name':''
+    };
+    Object.entries(defaults).forEach(([k,v]) => { $(k).value = v; });
+    updateRecapTitle();
+    compute();
+  }
+
+  // === Bindings ===
+  document.querySelectorAll('input[type="number"]').forEach(inp => {
+    inp.addEventListener('input', compute);
+  });
+
+  // Initial compute
+  compute();
+  updateRecapTitle();
+</script>
+
+</body>
+</html>
